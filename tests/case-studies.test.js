@@ -71,12 +71,10 @@ function chartTables(html) {
 const BUILT_IN = ['homepage', 'lab', 'trace'];
 const root = new URL('../', import.meta.url);
 const docs = new URL('../docs/', import.meta.url);
-// Every ledger: docs/case-study-facts.json, docs/case-study-facts-side.json, …, plus
-// tests/case-study-facts-pages.json (entries added by the pages fix while docs/ belonged
-// to another task; same format, same checks).
+// Every ledger: docs/case-study-facts.json, docs/case-study-facts-side.json, ….
 const ledgers = (async () => {
   const names = (await readdir(docs)).filter(name => /^case-study-facts.*\.json$/.test(name)).sort();
-  const urls = [...names.map(name => new URL(name, docs)), new URL('./case-study-facts-pages.json', import.meta.url)];
+  const urls = names.map(name => new URL(name, docs));
   return Promise.all(urls.map(async url => ({ name: url.pathname.split('/').pop(), ...JSON.parse(await read(url)) })));
 })();
 const facts = ledgers.then(list => list.flatMap(ledger => ledger.facts.map(fact => ({ ...fact, ledger: ledger.name }))));
